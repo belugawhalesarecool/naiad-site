@@ -62,6 +62,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+html { overflow-anchor: none; }   /* pages are swapped in and out; don't let the browser nudge the scroll */
 [hidden] { display: none !important; }   /* .overlay sets display: grid, which would otherwise beat the hidden attribute */
 body {
   background: var(--bg); color: var(--ink);
@@ -556,11 +557,15 @@ body.leaving .view { opacity: 0; transform: translateY(8px); transition: opacity
   function clip(el, h) { el.style.maxHeight = Math.max(0, h) + 'px'; el.style.overflow = 'hidden'; }
   function unclip(el) { el.style.maxHeight = ''; el.style.overflow = ''; el.style.marginTop = ''; }
 
-  function afterScroll(cb) {
-    let done = false;
-    const fin = () => { if (done) return; done = true; window.removeEventListener('scrollend', fin); cb(); };
-    window.addEventListener('scrollend', fin);
-    setTimeout(fin, 1400);   // for browsers without scrollend
+  // our own glide instead of the browser's smooth scroll, which can get cut short and snap
+  function glide(y, cb) {
+    const y0 = scrollY, d = y - y0, ms = 650, t0 = performance.now();
+    const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    (function step(now) {
+      const t = Math.min(1, (now - t0) / ms);
+      window.scrollTo(0, y0 + d * ease(t));
+      if (t < 1) requestAnimationFrame(step); else cb();
+    })(t0);
   }
 
   function go(v) {
@@ -581,8 +586,7 @@ body.leaving .view { opacity: 0; transform: translateY(8px); transition: opacity
       const top0 = from.offsetTop;
       clip(from, scrollY + innerHeight - top0);
       to.hidden = false;
-      window.scrollTo({ top: to.offsetTop - top0, behavior: 'smooth' });
-      afterScroll(() => { from.hidden = true; unclip(from); window.scrollTo(0, 0); busy = false; });
+      glide(to.offsetTop - top0, () => { from.hidden = true; unclip(from); window.scrollTo(0, 0); busy = false; });
     } else {
       // back: open the earlier page above this one without moving the screen, glide up to it, then drop the old page
       // same idea: drop whatever of the old page is off screen, and only open the top screen of the new one
@@ -594,10 +598,7 @@ body.leaving .view { opacity: 0; transform: translateY(8px); transition: opacity
       clip(to, innerHeight);
       to.hidden = false;
       window.scrollTo(0, from.getBoundingClientRect().top + scrollY - onScreen);
-      requestAnimationFrame(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        afterScroll(() => { from.hidden = true; unclip(from); unclip(to); busy = false; });
-      });
+      requestAnimationFrame(() => glide(0, () => { from.hidden = true; unclip(from); unclip(to); busy = false; }));
     }
   }
 
