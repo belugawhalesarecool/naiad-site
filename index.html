@@ -219,7 +219,7 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 .map-link:hover span { transform: translateX(4px); }
 
 .hi { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 32px; align-items: start; }
-.hi img.me { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 1px solid var(--line); display: block; }
+.hi img.me { width: 100%; max-width: 220px; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); display: block; }
 .hi h2 { font: 700 clamp(40px, 7vw, 64px)/.95 var(--display); margin: 0 0 14px; text-transform: lowercase; }
 .facts { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .facts li { font: 500 12px var(--mono); border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px; color: var(--muted); }
@@ -236,7 +236,7 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 
 @media (max-width: 720px) {
   .page-sec, .hi { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .hi img.me { max-width: 220px; }
+  .hi img.me { max-width: 160px; }
   .figs.two { grid-template-columns: minmax(0, 1fr); }
   .tabs .mark { display: none; }
   .log li { grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -247,6 +247,7 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
   .subs button { flex: 0 0 auto; }
   .stage { height: clamp(340px, 58vh, 520px); }
 }
+body.leaving .view { opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -315,7 +316,6 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 
 <div class="view" id="v-research">
   <header>
-    <div class="eyebrow">research · tracing pollution to its source</div>
     <h1>research<span>.</span></h1>
     <p class="lede">This is the research behind NAIAD. The goal is to find where pollution gets into a river and hand that exact spot to the people who can fix it.</p>
   </header>
@@ -410,7 +410,6 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 
 <div class="view" id="v-log">
   <header>
-    <div class="eyebrow">build log · apr 2026 to now</div>
     <h1>build log<span>.</span></h1>
     <p class="lede">How NAIAD got from a concept sheet to a full CAD model, one work session at a time. Newest is at the bottom.</p>
   </header>
@@ -482,24 +481,8 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 
 <div class="view" id="v-about">
   <header>
-    <div class="eyebrow">about</div>
     <h1>about<span>.</span></h1>
   </header>
-
-  <section class="hi">
-    <img class="me" src="img/jase.jpg?v=2" alt="jase villaverde" width="720" height="720">
-    <div class="prose">
-      <h2>hey! i'm jase.</h2>
-      <p>I'm a senior in New Jersey who likes building things that go in the water. When I was little I wanted to be a marine biologist, and these days I want to study mechanical engineering and robotics and end up working on autonomous underwater vehicles.</p>
-      <p>I'm the CAD manager on FRC Team 1257, where I design our competition robot, and I'm president of my school's TSA chapter. I've interned at DECTRIS USA and New Jersey Precision Technologies, and when I'm not in CAD I'm probably in the pool swimming the 200 and 500 free.</p>
-      <ul class="facts">
-        <li>frc 1257 · cad manager</li>
-        <li>tsa · chapter president</li>
-        <li>project agos · cofounder</li>
-        <li>swimmer</li>
-      </ul>
-    </div>
-  </section>
 
   <section class="page-sec">
     <h2>project agos</h2>
@@ -510,6 +493,20 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
     </div>
   </section>
 
+  <section class="hi page-sec">
+    <img class="me" src="img/jase.jpg?v=2" alt="jase villaverde" width="720" height="720">
+    <div class="prose">
+      <h2>hey! i'm jase.</h2>
+      <p>I'm a senior in New Jersey who likes building things for the sea. When I was little I wanted to be a marine biologist, and these days I want to study mechanical engineering and robotics and end up working on autonomous underwater vehicles.</p>
+      <p>I'm the CAD manager on FRC Team 1257, where I design our competition robot, and I'm president of my school's TSA chapter. I've interned at DECTRIS USA and New Jersey Precision Technologies, and when I'm not in CAD I'm probably in the pool swimming the 200 and 500 free.</p>
+      <ul class="facts">
+        <li>frc 1257 · cad manager</li>
+        <li>tsa · chapter president</li>
+        <li>project agos · cofounder</li>
+        <li>swimmer</li>
+      </ul>
+    </div>
+  </section>
   <div class="page-end"><span class="num">04 / 04 · about</span><a class="next-page top" href="#naiad">back to the boat <span aria-hidden="true">↑</span></a></div>
   <footer>made by jase villaverde · project agos · 2026</footer>
 </div>
@@ -556,11 +553,14 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
     if (!keep && h !== v) { try { history.replaceState(null, '', v === 'naiad' ? location.pathname + location.search : '#' + v); } catch (e) {} }
   }
 
+  function clip(el, h) { el.style.maxHeight = Math.max(0, h) + 'px'; el.style.overflow = 'hidden'; }
+  function unclip(el) { el.style.maxHeight = ''; el.style.overflow = ''; el.style.marginTop = ''; }
+
   function afterScroll(cb) {
     let done = false;
     const fin = () => { if (done) return; done = true; window.removeEventListener('scrollend', fin); cb(); };
     window.addEventListener('scrollend', fin);
-    setTimeout(fin, 1100);   // for browsers without scrollend
+    setTimeout(fin, 1400);   // for browsers without scrollend
   }
 
   function go(v) {
@@ -577,21 +577,44 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
     busy = true;
     if (views.indexOf(v) > views.indexOf(prev)) {
       // forward: open the next page right under this one, glide down to it, then drop the old page
+      // clip the old page just below the screen, so the glide is always one screen long however long the page is
       const top0 = from.offsetTop;
+      clip(from, scrollY + innerHeight - top0);
       to.hidden = false;
       window.scrollTo({ top: to.offsetTop - top0, behavior: 'smooth' });
-      afterScroll(() => { from.hidden = true; window.scrollTo(0, 0); busy = false; });
+      afterScroll(() => { from.hidden = true; unclip(from); window.scrollTo(0, 0); busy = false; });
     } else {
       // back: open the earlier page above this one without moving the screen, glide up to it, then drop the old page
+      // same idea: drop whatever of the old page is off screen, and only open the top screen of the new one
+      const y = scrollY;
+      clip(from, y + innerHeight - from.offsetTop);
+      from.style.marginTop = -(y) + 'px';
+      window.scrollTo(0, 0);
       const onScreen = from.getBoundingClientRect().top;
+      clip(to, innerHeight);
       to.hidden = false;
       window.scrollTo(0, from.getBoundingClientRect().top + scrollY - onScreen);
       requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        afterScroll(() => { from.hidden = true; busy = false; });
+        afterScroll(() => { from.hidden = true; unclip(from); unclip(to); busy = false; });
       });
     }
   }
+
+  // the map is its own page: slide the pill over and fade out first, so it feels like the other tabs
+  const mapTab = document.querySelector('.tabs a.tab[href="/map/"]');
+  if (mapTab) mapTab.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    try { sessionStorage.setItem('naiad-pill-from', cur || 'naiad'); } catch (err) {}
+    document.querySelectorAll('.tabs a.tab').forEach(t => t.removeAttribute('aria-current'));
+    mapTab.setAttribute('aria-current', 'page');
+    movePill(true);
+    if (still.matches) { location.href = mapTab.href; return; }
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = mapTab.href; }, 430);
+  });
+  window.addEventListener('pageshow', e => { if (e.persisted) { document.body.classList.remove('leaving'); mark(cur, false); } });
 
   document.querySelectorAll('.tabs a, a.next-page').forEach(a => a.addEventListener('click', e => {
     const v = a.getAttribute('href').slice(1);
@@ -604,7 +627,11 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => movePill(false));
 
   const start = location.hash.slice(1);
+  let fromMap = false;
+  try { fromMap = sessionStorage.getItem('naiad-pill-from') === 'map'; sessionStorage.removeItem('naiad-pill-from'); } catch (err) {}
+  if (fromMap && mapTab && mapTab.offsetWidth) last = rectOf(mapTab);
   go(views.includes(start) ? start : 'naiad');
+  if (fromMap) { movePill(false); last = rectOf(mapTab); movePill(true); }
 })();
 </script>
 

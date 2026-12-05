@@ -49,7 +49,13 @@ body {
 /* ---------------------------------------------------------------- nav -- */
 .tabs { border-bottom: 1px solid var(--line); background: var(--bg); position: relative; z-index: 5;
   padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
-.tabs-in { max-width: 1080px; margin: 0 auto; display: flex; gap: 4px; align-items: center; }
+.tabs-in { max-width: 1080px; margin: 0 auto; display: flex; gap: 4px; align-items: center; position: relative; }
+/* the same sliding yellow pill as the main site */
+.tabs .pill {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 999px; pointer-events: none;
+  background: var(--accent); opacity: 0;
+  box-shadow: 0 1px 2px rgba(20, 16, 0, .18), 0 4px 12px -2px rgba(20, 16, 0, .28);
+}
 .tabs .mark { margin-right: auto; width: 153px; height: 24px; flex: 0 0 auto; background: var(--ink);
   -webkit-mask: url(../img/agos-wordmark.png) left center / contain no-repeat;
   mask: url(../img/agos-wordmark.png) left center / contain no-repeat; transition: background .2s; }
@@ -59,10 +65,11 @@ body {
   color: var(--muted); padding: 6px 12px 5px; border-radius: 999px; transition: color .25s, background .25s;
 }
 .tabs a.tab:hover { color: var(--ink); }
-.tabs a.tab[aria-current="page"] {
-  color: var(--accent-ink); background: var(--accent);
-  box-shadow: 0 1px 2px rgba(20, 16, 0, .18), 0 4px 12px -2px rgba(20, 16, 0, .28);
-}
+.tabs a.tab { position: relative; z-index: 1; }
+.tabs a.tab[aria-current="page"] { color: var(--accent-ink); }
+.shell { animation: arrive .45s ease both; }
+body.leaving .shell { opacity: 0; transform: translateY(8px); transition: opacity .3s ease, transform .3s ease; }
+@keyframes arrive { from { opacity: 0; } }
 .tabs a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--river); outline-offset: 2px; }
 
 /* --------------------------------------------------------------- shell -- */

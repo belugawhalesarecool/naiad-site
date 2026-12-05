@@ -314,4 +314,40 @@
     });
 
   phone.addEventListener('change', () => map.resize());
+
+  // ------------------------------------------------- nav pill, like the site --
+  // Slides in from whichever tab you came from, and slides out before leaving.
+  const pill = $('pill');
+  const tabs = [...document.querySelectorAll('.tabs a.tab')];
+  const here = tabs.find((t) => t.getAttribute('aria-current') === 'page');
+  const rectOf = (a) => ({ x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight });
+  const frame = (r) => ({ transform: `translate(${r.x}px,${r.y}px)`, width: r.w + 'px', height: r.h + 'px' });
+  const nameOf = (a) => (a.getAttribute('href').split('#')[1] || 'naiad');
+  function slide(fromEl, toEl) {
+    const to = rectOf(toEl);
+    Object.assign(pill.style, frame(to), { opacity: 1 });
+    if (!fromEl || still.matches || !pill.animate) return;
+    const a = rectOf(fromEl);
+    const x0 = Math.min(a.x, to.x), x1 = Math.max(a.x + a.w, to.x + to.w);
+    const mid = { x: x0, y: to.y + to.h * 0.08, w: x1 - x0, h: to.h * 0.84 };
+    pill.animate([frame(a), Object.assign(frame(mid), { offset: 0.45 }), frame(to)], { duration: 420, easing: 'cubic-bezier(.65,0,.25,1)' });
+  }
+  let came = null;
+  try { came = sessionStorage.getItem('naiad-pill-from'); sessionStorage.removeItem('naiad-pill-from'); } catch (e) { /* storage blocked */ }
+  const start = () => slide(tabs.find((t) => t !== here && nameOf(t) === came), here);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+  window.addEventListener('resize', () => slide(null, tabs.find((t) => t.getAttribute('aria-current') === 'page')));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { document.body.classList.remove('leaving'); slide(null, here); } });
+  tabs.concat([document.querySelector('.tabs .mark')]).forEach((t) => t && t.addEventListener('click', (e) => {
+    if (t === here || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    const target = t.classList.contains('tab') ? t : tabs[0];
+    try { sessionStorage.setItem('naiad-pill-from', 'map'); } catch (err) { /* storage blocked */ }
+    here.removeAttribute('aria-current');
+    target.setAttribute('aria-current', 'page');
+    slide(here, target);
+    if (still.matches) { location.href = t.href; return; }
+    document.body.classList.add('leaving');
+    setTimeout(() => { location.href = t.href; }, 430);
+  }));
 })();
