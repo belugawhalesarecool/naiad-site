@@ -98,8 +98,8 @@
     map.addLayer({ id: 'seg-glow', type: 'line', source: 'survey', filter: seg,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': statusColor(), 'line-blur': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 12],
-        'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 8, 15, 18, 19, 46],
-        'line-opacity': ['case', sel, 0.55, isDark() ? 0.28 : 0.22] } });
+        'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, 7, 15, 14, 19, 28],
+        'line-opacity': ['case', sel, 0.45, isDark() ? 0.22 : 0.18] } });
     map.addLayer({ id: 'seg-casing', type: 'line', source: 'survey', filter: seg,
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': css('--panel'), 'line-opacity': ['case', sel, 1, 0.9],

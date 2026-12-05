@@ -75,8 +75,9 @@ body {
   background: color-mix(in srgb, var(--panel) 92%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
   border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
-  padding: 20px 22px 18px; scrollbar-width: thin;
+  padding: 20px 22px 18px; scrollbar-width: none;
 }
+.card::-webkit-scrollbar { display: none; }
 .card section { animation: rise .35s cubic-bezier(.2, .7, .2, 1); }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .grab { display: none; }
