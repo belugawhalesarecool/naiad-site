@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naiad · river map</title>
+<meta name="description" content="Water quality on the Rahway River, measured by Naiad, an autonomous boat built by Project Agos. Each stretch is scored against New Jersey's surface water quality standards.">
+<link rel="icon" href="../favicon.svg?v=3" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png?v=3" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=3">
+<meta property="og:title" content="Naiad · river map">
+<meta property="og:description" content="Water quality on the Rahway River, scored against New Jersey's surface water standards.">
+<meta property="og:image" content="https://naiad-zeta.vercel.app/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="map.css">
+
+<nav class="tabs" aria-label="pages">
+  <div class="tabs-in">
+    <a class="mark" href="../" aria-label="project agos, back to naiad"></a>
+    <a class="tab" href="../">naiad</a>
+    <a class="tab" href="../#research">research</a>
+    <a class="tab" href="../#log">build log</a>
+    <a class="tab" href="../#about">about</a>
+    <a class="tab" href="./" aria-current="page">map</a>
+  </div>
+</nav>
+
+<main class="shell">
+  <div id="map" role="region" aria-label="map of the river"></div>
+
+  <aside class="card" id="card" aria-live="polite">
+    <button class="grab" id="grab" type="button" aria-label="expand or collapse the panel"><i></i></button>
+
+    <section id="overview">
+      <p class="eyebrow" id="where">rahway river · cranford, nj</p>
+      <h1>river map<span>.</span></h1>
+      <p class="lede">Every stretch Naiad drives gets scored against New Jersey's surface water quality standards.</p>
+      <p class="demo" id="demo" hidden>simulated demo data · not real readings yet</p>
+
+      <div class="health" id="health">
+        <div class="bar" id="bar"></div>
+        <ul class="bar-key" id="barKey"></ul>
+      </div>
+
+      <dl class="stats">
+        <div><dt>river surveyed</dt><dd id="sDist">–</dd></div>
+        <div><dt>readings</dt><dd id="sReadings">–</dd></div>
+        <div><dt>sources traced</dt><dd id="sSources">–</dd></div>
+      </dl>
+
+      <h2 class="sub">found on the river</h2>
+      <ul class="finds" id="finds"></ul>
+
+      <details class="how">
+        <summary>how the colors work</summary>
+        <p>Each short stretch of river is scored on four probes. The worst one decides the color.</p>
+        <ul>
+          <li><b class="dot green"></b><span><b>healthy:</b> everything is inside the state standard</span></li>
+          <li><b class="dot yellow"></b><span><b>worth a look:</b> close to a limit</span></li>
+          <li><b class="dot red"></b><span><b>outside a standard:</b> for example, dissolved oxygen under 4 mg/L</span></li>
+        </ul>
+        <p class="fine">Limits come from N.J.A.C. 7:9B for FW2 non-trout water. NJ has no conductivity limit, so anything above about 770 µS/cm (the 500 mg/L dissolved-solids limit) is flagged as worth a look. These are screening readings from low-cost probes, not lab results. Flagged spots go to Union County Parks and NJDEP for proper sampling.</p>
+      </details>
+    </section>
+
+    <section id="detail" hidden>
+      <button class="back" id="back" type="button"><span aria-hidden="true">←</span> overview</button>
+      <p class="eyebrow" id="dKind"></p>
+      <h2 class="status" id="dStatus"></h2>
+      <ul class="params" id="dParams"></ul>
+      <p class="meta" id="dMeta"></p>
+      <img id="dPhoto" alt="" hidden>
+    </section>
+  </aside>
+
+  <div class="tools" aria-label="map controls">
+    <button type="button" id="zin" aria-label="zoom in">+</button>
+    <button type="button" id="zout" aria-label="zoom out">−</button>
+    <button type="button" id="fit" aria-label="show the whole survey" title="show the whole survey">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="tip" id="tip" hidden></div>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="map.js"></script>

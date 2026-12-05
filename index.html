@@ -214,6 +214,9 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
 .figs.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .refs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font: 400 13px/1.55 var(--body); color: var(--muted); }
 .refs a { color: var(--river); overflow-wrap: anywhere; }
+.map-link { font: 700 22px/1.1 var(--display); color: var(--ink); text-decoration: none; text-transform: lowercase; display: inline-flex; gap: 8px; align-items: center; }
+.map-link span { color: var(--river); transition: transform .2s; }
+.map-link:hover span { transform: translateX(4px); }
 
 .hi { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 32px; align-items: start; }
 .hi img.me { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 16px; border: 1px solid var(--line); display: block; }
@@ -254,6 +257,7 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
     <a class="tab" href="#research" data-view="research">research</a>
     <a class="tab" href="#log" data-view="log">build log</a>
     <a class="tab" href="#about" data-view="about">about</a>
+    <a class="tab" href="/map/">map</a>
     <span class="pill" id="pill" aria-hidden="true"></span>
   </nav>
 
@@ -383,7 +387,8 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
   <section class="page-sec">
     <h2>the map</h2>
     <div class="prose">
-      <p>Readings go on a live web map built with Leaflet and OpenStreetMap. The river gets split into short segments, and each one is colored green, yellow or red from a combined pollution score, with thresholds from New Jersey's surface water quality standards. Trash and sheens show up as pins with photos, and the traced source gets its own marker, so anyone can see where the river is healthy and where the problem starts.</p>
+      <p>Readings go on a live web map built with MapLibre and OpenStreetMap. The river gets split into short segments, and each one is colored green, yellow or red from a combined pollution score, with thresholds from New Jersey's surface water quality standards. Trash and sheens show up as pins with photos, and the traced source gets its own marker, so anyone can see where the river is healthy and where the problem starts.</p>
+      <p><a class="map-link" href="/map/">open the river map <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 
@@ -396,7 +401,7 @@ figcaption { font: 400 12px/1.5 var(--mono); color: var(--muted); margin-top: 6p
         <li>Dittman, A. H., &amp; Quinn, T. P. (1996). Homing in Pacific salmon: Mechanisms and ecological basis. The Journal of Experimental Biology, 199(1), 83–91. <a href="https://doi.org/10.1242/jeb.199.1.83" target="_blank" rel="noopener">doi.org/10.1242/jeb.199.1.83</a></li>
         <li>Li, W., Farrell, J. A., Pang, S., &amp; Arrieta, R. M. (2006). Moth-inspired chemical plume tracing on an autonomous underwater vehicle. IEEE Transactions on Robotics, 22(2), 292–307. <a href="https://doi.org/10.1109/TRO.2006.870627" target="_blank" rel="noopener">doi.org/10.1109/TRO.2006.870627</a></li>
         <li>N.J. Admin. Code § 7:9B (2023). Surface water quality standards. <a href="https://www.law.cornell.edu/regulations/new-jersey/title-7/chapter-9B" target="_blank" rel="noopener">law.cornell.edu</a></li>
-        <li>Leaflet (n.d.) and OpenStreetMap Foundation (n.d.), the open source map tools. <a href="https://leafletjs.com/" target="_blank" rel="noopener">leafletjs.com</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org</a></li>
+        <li>MapLibre (n.d.) and OpenStreetMap Foundation (n.d.), the open source map tools. <a href="https://maplibre.org/" target="_blank" rel="noopener">maplibre.org</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org</a></li>
       </ul>
     </div>
   </section>
