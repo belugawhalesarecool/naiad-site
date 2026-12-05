@@ -12,22 +12,17 @@
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkMq.matches);
   const styleUrl = () => 'https://tiles.openfreemap.org/styles/' + (isDark() ? 'dark' : 'positron');
 
-  const LABEL = { green: 'healthy', yellow: 'worth a look', red: 'outside a standard', unknown: 'no data' };
+  const LABEL = { green: 'healthy', yellow: 'worth a closer look', red: 'something\'s wrong', unknown: 'no reading' };
   const PARAMS = [
-    { k: 'do_mg_l', name: 'dissolved oxygen', unit: 'mg/L', nd: 1, min: 0, max: 14,
-      ok: [[5, 14]], near: [[4, 5]], std: 'NJ standard: never under 4.0 · daily average 5.0 or more' },
+    { k: 'do_mg_l', name: 'oxygen', unit: 'mg/L', nd: 1, min: 0, max: 14,
+      ok: [[5, 14]], near: [[4, 5]], std: 'Fish need at least 4. Healthy water has 5 or more.' },
     { k: 'ph', name: 'pH', unit: '', nd: 2, min: 5, max: 10,
-      ok: [[6.8, 8.2]], near: [[6.5, 6.8], [8.2, 8.5]], std: 'NJ standard: 6.5 to 8.5' },
-    { k: 'ec_us_cm', name: 'conductivity', unit: 'µS/cm', nd: 0, min: 0, max: 2500,
-      ok: [[0, 770]], near: [[770, 1500]], std: 'no NJ limit · over ~770 is worth a look' },
-    { k: 'temp_c', name: 'temperature', unit: '°C', nd: 1, min: 0, max: 35,
-      ok: [[0, 28]], near: [[28, 31]], std: 'NJ standard: under 31 °C' },
+      ok: [[6.8, 8.2]], near: [[6.5, 6.8], [8.2, 8.5]], std: 'Healthy rivers sit between 6.5 and 8.5.' },
+    { k: 'ec_us_cm', name: 'dissolved salts', unit: 'µS/cm', nd: 0, min: 0, max: 2500,
+      ok: [[0, 770]], near: [[770, 1500]], std: 'Usually under about 770 here. Sewage and road salt push it up.' },
+    { k: 'temp_c', name: 'water temperature', unit: '°C', nd: 1, min: 0, max: 35,
+      ok: [[0, 28]], near: [[28, 31]], std: 'Should stay under 31 °C.' },
   ];
-  const ICON = {
-    source: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" fill="#1b1500"/></svg>',
-    debris: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 2h4M6.5 2v2.2C5 5 4.5 6 4.5 7.5V13a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1V7.5c0-1.5-.5-2.5-2-3.3V2"/></svg>',
-    sheen: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2.5S4 7 4 9.8a4 4 0 0 0 8 0C12 7 8 2.5 8 2.5z"/></svg>',
-  };
 
   let data = null, demo = false, styleReady = false, introDone = false;
   let hovered = null, selected = null, srcMarkers = [];
@@ -76,8 +71,8 @@
     const d = isDark();
     const set = (id, prop, val) => { if (map.getLayer(id)) try { map.setPaintProperty(id, prop, val); } catch (e) { /* layer lacks prop */ } };
     set('background', 'background-color', css('--bg'));
-    set('water', 'fill-color', d ? '#0f2f2c' : '#bcdcd7');
-    set('waterway', 'line-color', d ? '#1a4843' : '#9bcac3');
+    set('water', 'fill-color', d ? '#10233a' : '#bcd6ec');
+    set('waterway', 'line-color', d ? '#1e4066' : '#8fb9e0');
     ['park', 'landuse_park', 'landcover_wood'].forEach((id) => set(id, 'fill-color', d ? '#0e1d1a' : '#dbe7e0'));
     set('landuse_residential', 'fill-color', d ? '#0d1716' : '#e3e9e8');
     set('building', 'fill-color', d ? '#121f1e' : '#dde5e4');
@@ -109,7 +104,7 @@
       paint: { 'line-color': statusColor(),
         'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 11, ['case', hov, 4, 2.5], 15, ['case', hov, 8, 5.5], 19, ['case', hov, 18, 14]] } });
     map.addLayer({ id: 'pins', type: 'circle', source: 'survey', filter: pin, minzoom: 12.5,
-      paint: { 'circle-color': ['match', ['get', 'kind'], 'sheen', '#9a6ad6', css('--river')],
+      paint: { 'circle-color': ['match', ['get', 'kind'], 'sheen', css('--sheen'), css('--river')],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, ['case', hov, 4, 2.5], 16, ['case', hov, 8, 6], 19, ['case', hov, 11, 9]],
         'circle-stroke-color': css('--panel'), 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 13, 1, 16, 2.5],
         'circle-opacity': ['interpolate', ['linear'], ['zoom'], 12.5, 0, 13.2, 1],
@@ -146,10 +141,10 @@
   }
   function tipHtml(p) {
     if (p.kind === 'segment') {
-      return `<b><i class="dot ${p.status}"></i>${LABEL[p.status] || 'no data'}</b>DO ${fmt(p.do_mg_l, 1)} mg/L · ${fmt(p.ec_us_cm, 0)} µS/cm`;
+      return `<b><i class="sw ${p.status}"></i>${LABEL[p.status] || 'no reading'}</b>oxygen ${fmt(p.do_mg_l, 1)} mg/L`;
     }
-    if (p.kind === 'debris') return `<b>floating trash</b>${esc(labelsOf(p).join(', '))}`;
-    return '<b>possible sheen</b>camera flag';
+    if (p.kind === 'debris') return `<b>trash</b>${esc(labelsOf(p).join(' and '))}, seen on camera`;
+    return '<b>possible oil slick</b>seen on camera';
   }
   ['seg', 'pins'].forEach((layer) => {
     map.on('mousemove', layer, (e) => {
@@ -209,23 +204,23 @@
     photo.hidden = true;
     let meta = '';
     if (p.kind === 'segment') {
-      $('dKind').textContent = `river stretch · ${Math.round(lineLen(geom.coordinates))} m · ${p.n} readings`;
-      $('dStatus').innerHTML = `<i class="dot ${st}"></i>${LABEL[st]}`;
+      $('dKind').textContent = `${Math.round(lineLen(geom.coordinates))} m of river · ${p.n} samples`;
+      $('dStatus').innerHTML = `<i class="sw ${st}"></i>${LABEL[st]}`;
       params.innerHTML = paramsHtml(p);
       meta = when(p.t_start);
     } else if (p.kind === 'source') {
-      $('dKind').textContent = 'traced pollution source';
-      $('dStatus').innerHTML = `<i class="dot ${st}"></i>${LABEL[st]}`;
+      $('dKind').textContent = 'where pollution gets in';
+      $('dStatus').innerHTML = `<i class="sw ${st}"></i>${LABEL[st]}`;
       params.innerHTML = paramsHtml(p);
-      meta = `the plume ends here · peak ${esc(p.signal === 'ec' ? 'conductivity' : p.signal || '')} ${fmt(p.peak_signal, 0)} µS/cm · readings taken after a 60 s hold`;
+      meta = 'Naiad followed the dirty water upstream until it stopped getting stronger, then sat still for a minute to take these readings. We pass spots like this to Union County Parks and NJDEP.';
       if (when(p.t)) meta += ' · ' + when(p.t);
     } else {
       const trash = p.kind === 'debris';
-      $('dKind').textContent = trash ? 'floating trash · spotted by the camera' : 'possible oil sheen · spotted by the camera';
+      $('dKind').textContent = trash ? 'trash, seen on camera' : 'seen on camera';
       const labels = labelsOf(p);
-      $('dStatus').textContent = trash ? labels.join(' + ') || 'trash' : 'possible sheen';
+      $('dStatus').textContent = trash ? labels.join(' and ') || 'trash' : 'possible oil slick';
       params.innerHTML = '';
-      meta = trash ? 'Flagged for the next Project Agos cleanup.' : 'The sheen detector is experimental. Check the photo before trusting it.';
+      meta = trash ? 'On the list for the next Project Agos cleanup.' : 'The camera is still learning to spot oil, so we check these by eye before reporting them.';
       if (when(p.t)) meta += ' · ' + when(p.t);
       if (p.photo) { photo.src = p.photo; photo.alt = $('dStatus').textContent; photo.hidden = false; }
     }
@@ -270,7 +265,7 @@
     const order = ['green', 'yellow', 'red', 'unknown'];
     $('bar').innerHTML = order.filter((k) => len[k] > 0).map((k) => `<i class="${k}" style="width:${(len[k] / total) * 100}%" title="${LABEL[k]}"></i>`).join('');
     $('barKey').innerHTML = order.filter((k) => len[k] > 0)
-      .map((k) => `<li><i class="dot ${k}"></i><b>${Math.round((len[k] / total) * 100)}%</b>&nbsp;${LABEL[k]}</li>`).join('');
+      .map((k) => `<li><i class="sw ${k}"></i>${LABEL[k]}<span class="v">${Math.round((len[k] / total) * 100)}%</span></li>`).join('');
     if (!total) $('health').hidden = true;
 
     // Things worth flying to: sources first, then camera finds.
@@ -278,12 +273,13 @@
       .map((f, i) => ({ f, i }))
       .filter(({ f }) => f.properties.kind !== 'segment')
       .sort((a, b) => ['source', 'sheen', 'debris'].indexOf(a.f.properties.kind) - ['source', 'sheen', 'debris'].indexOf(b.f.properties.kind));
+    $('findsHead').textContent = 'what we found';
     $('finds').innerHTML = finds.length ? finds.map(({ f, i }) => {
       const p = f.properties;
-      const title = p.kind === 'source' ? 'traced pollution source' : p.kind === 'sheen' ? 'possible oil sheen' : 'floating trash';
-      const sub = p.kind === 'source' ? `${fmt(p.ec_us_cm, 0)} µS/cm · DO ${fmt(p.do_mg_l, 1)} mg/L` : p.kind === 'debris' ? esc(labelsOf(p).join(', ')) : 'camera flag';
-      return `<li><button type="button" data-i="${i}"><span class="ico ${p.kind}">${ICON[p.kind]}</span><span>${title}<small>${sub}</small></span><span class="go" aria-hidden="true">→</span></button></li>`;
-    }).join('') : '<li class="fine">nothing flagged yet</li>';
+      const name = p.kind === 'source' ? 'where pollution gets in' : p.kind === 'sheen' ? 'possible oil slick' : esc(labelsOf(p).join(' and ') || 'trash');
+      const v = p.kind === 'source' ? 'traced by Naiad' : 'on camera';
+      return `<li><button type="button" data-i="${i}"><i class="sw ${p.kind}"></i><span class="n">${name}</span><span class="v">${v}</span></button></li>`;
+    }).join('') : '<li>nothing flagged yet</li>';
     $('finds').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
       const i = +b.dataset.i, f = data.features[i];
       select(i, f.properties, f.geometry);  // generateId numbers features in order
@@ -308,7 +304,7 @@
       data = fc;
       demo = !!(fc.properties && fc.properties.demo);
       $('demo').hidden = !demo;
-      if (fc.properties && fc.properties.river) $('where').textContent = fc.properties.river.toLowerCase().replace(', ', ' · ');
+      if (fc.properties && fc.properties.river) $('where').textContent = fc.properties.river.replace(' NJ', ', NJ');
       summarize();
       addLayers();
     })

@@ -34,39 +34,40 @@
     <button class="grab" id="grab" type="button" aria-label="expand or collapse the panel"><i></i></button>
 
     <section id="overview">
-      <p class="eyebrow" id="where">rahway river · cranford, nj</p>
+      <p class="eyebrow" id="where">Rahway River, Cranford, NJ</p>
       <h1>river map<span>.</span></h1>
-      <p class="lede">Every stretch Naiad drives gets scored against New Jersey's surface water quality standards.</p>
-      <p class="demo" id="demo" hidden>demo data · not real readings yet</p>
+      <p class="lede">Naiad drives the river and checks the water as it goes. Tap any stretch to see how it's doing.</p>
+      <p class="demo" id="demo" hidden>example data, not real readings yet</p>
 
       <div class="health" id="health">
+        <h3 class="label">how the river is doing</h3>
         <div class="bar" id="bar"></div>
-        <ul class="bar-key" id="barKey"></ul>
+        <ul class="rows" id="barKey"></ul>
       </div>
 
       <dl class="stats">
-        <div><dt>river surveyed</dt><dd id="sDist">–</dd></div>
-        <div><dt>readings</dt><dd id="sReadings">–</dd></div>
-        <div><dt>sources traced</dt><dd id="sSources">–</dd></div>
+        <div><dt>river checked</dt><dd id="sDist">–</dd></div>
+        <div><dt>water samples</dt><dd id="sReadings">–</dd></div>
+        <div><dt>sources found</dt><dd id="sSources">–</dd></div>
       </dl>
 
-      <h2 class="sub">found on the river</h2>
-      <ul class="finds" id="finds"></ul>
+      <h3 class="label" id="findsHead">found on the river</h3>
+      <ul class="rows finds" id="finds"></ul>
 
       <details class="how">
-        <summary>how the colors work</summary>
-        <p>Each short stretch of river is scored on four probes. The worst one decides the color.</p>
-        <ul>
-          <li><b class="dot green"></b><span><b>healthy:</b> everything is inside the state standard</span></li>
-          <li><b class="dot yellow"></b><span><b>worth a look:</b> close to a limit</span></li>
-          <li><b class="dot red"></b><span><b>outside a standard:</b> for example, dissolved oxygen under 4 mg/L</span></li>
+        <summary>what the colors mean</summary>
+        <p>Naiad measures oxygen, pH, dissolved salts and temperature. Each stretch gets the color of its worst reading.</p>
+        <ul class="rows">
+          <li><i class="sw green"></i><span>healthy: meets New Jersey's standards</span></li>
+          <li><i class="sw yellow"></i><span>worth a closer look: getting close to a limit</span></li>
+          <li><i class="sw red"></i><span>something's wrong: past a limit, like too little oxygen for fish</span></li>
         </ul>
-        <p class="fine">Limits come from N.J.A.C. 7:9B for FW2 non-trout water. NJ has no conductivity limit, so anything above about 770 µS/cm (the 500 mg/L dissolved-solids limit) is flagged as worth a look. These are screening readings from low-cost probes, not lab results. Flagged spots go to Union County Parks and NJDEP for proper sampling.</p>
+        <p class="fine">Limits come from New Jersey's surface water rules (N.J.A.C. 7:9B). Naiad's probes are low-cost, so these readings point us to problem spots, and the county and NJDEP do the official lab testing.</p>
       </details>
     </section>
 
     <section id="detail" hidden>
-      <button class="back" id="back" type="button"><span aria-hidden="true">←</span> overview</button>
+      <button class="back" id="back" type="button"><span aria-hidden="true">←</span> back</button>
       <p class="eyebrow" id="dKind"></p>
       <h2 class="status" id="dStatus"></h2>
       <ul class="params" id="dParams"></ul>
