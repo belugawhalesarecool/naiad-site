@@ -223,3 +223,4 @@ h2.status .sw { width: 12px; height: 12px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#overview > .label { margin-bottom: -10px; }
